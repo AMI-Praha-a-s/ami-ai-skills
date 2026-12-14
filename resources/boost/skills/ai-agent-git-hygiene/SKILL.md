@@ -14,8 +14,8 @@ This skill applies the AMI convention established in pcr-prestavby and ported to
 
 | Layer | Paths | Action |
 |-------|-------|--------|
-| Shared (commit) | `.agents/`, `.ai/`, `.cursor/`, `.claude/settings.json`, `.mcp.json`, `opencode.json`, `opencode.jsonc`, `tui.json`, `tui.jsonc`, `.codex/config.toml`, `AGENTS.md`, `CLAUDE.md`, `boost.json`, `.gem-team.yaml`, `.superset/`, `.design-sync/` (except its machine state) | Tracked, and `export-ignore`d |
-| Personal (ignore) | `**/.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md`, `AGENTS.override.md`, `**/.codex/auth.json`, `**/.codex/history.jsonl`, `**/.codex/sessions/`, `**/.codex/logs/`, `.playwright-mcp/`, `.destherai/` | `.gitignore`, and `export-ignore`d |
+| Shared (commit) | `.agents/`, `.ai/`, `.cursor/`, `.claude/settings.json`, `.mcp.json`, `opencode.json`, `opencode.jsonc`, `tui.json`, `tui.jsonc`, `.codex/config.toml`, `AGENTS.md`, `CLAUDE.md`, `boost.json`, `.gem-team.yaml`, `.superset/`, `.destherai/`, `.design-sync/` (except its machine state) | Tracked, and `export-ignore`d |
+| Personal (ignore) | `**/.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md`, `AGENTS.override.md`, `**/.codex/auth.json`, `**/.codex/history.jsonl`, `**/.codex/sessions/`, `**/.codex/logs/`, `.playwright-mcp/` | `.gitignore`, and `export-ignore`d |
 | Personal, design-sync only | `/.ds-sync`, `/ds-bundle`, `/.design-sync/.cache`, `/.design-sync/learnings`, `/.design-sync/node_modules` | `.gitignore` in a separate block, only when `.design-sync/` exists |
 
 The shared/personal split follows the tools' own docs, not taste:
@@ -24,7 +24,7 @@ The shared/personal split follows the tools' own docs, not taste:
 - OpenCode: `opencode.json` "is also safe to be checked into Git." There is no `opencode.local.json`; that is an open upstream feature request.
 - The `.agents` protocol defines the project directory as "plain, version-controllable files" with `agents.md` marked "Commit to git for team config". The personal layer is the global `~/.agents/`, not the project one.
 - Codex: `AGENTS.override.md` is its documented local-override mechanism; `auth.json`, `history.jsonl`, `sessions/`, `logs/` are per-user state.
-- destherai: `.destherai/` holds one developer's agent-runner config (a `config.json` with worktree setup, run, checks and format commands, sometimes helper scripts). It is not team config. Some repos committed `.destherai/` before this convention (pcr-prestavby, adpcr-web, custody-shield, fis-skladovky), so it is also `export-ignore`d: copies that are still tracked stay out of the archive until they are untracked.
+- destherai: `.destherai/` holds the Desther AI app's project config: a `config.json` with worktree setup, run, checks and format commands, sometimes helper scripts, and mocks under `.destherai/mocks/`. It is project config, not per-developer state, so it is committed, as pcr-prestavby, adpcr-web, custody-shield and fis-skladovky already do, and `export-ignore`d like the rest of the shared layer. An earlier version of the `.gitignore` block ignored it; step 2 removes that line as an inverted rule.
 
 ## Step-by-Step
 
@@ -40,7 +40,7 @@ The shared/personal split follows the tools' own docs, not taste:
 
 2. **Fix inverted rules.** If `.gitignore` ignores a shared-layer path, delete that line. If the now-unignored file exists and holds no secrets (an `mcp_config.json` with bare command names is fine; anything with a token is not), `git add` it. If it holds a secret, stop and tell the user -- that file needs to move to the personal layer or use env-var references.
 
-   The reverse case: a personal-layer path that is tracked. `.destherai/` is committed in pcr-prestavby, adpcr-web, custody-shield and fis-skladovky. Its ignore line does not untrack it, and the verify script then fails with "tracked file(s) now match an ignore rule". Do not untrack it on your own. Ask the user and say what untracking does: `git rm -r --cached <path>` keeps the files in this clone, but once that commit is pulled, git deletes them from every other clone, including the user's own checkouts on other machines. Untrack only after they agree. If they decline, leave the files tracked (the `export-ignore` lines still keep them out of the archive) and report that check as failing.
+   The reverse case: a personal-layer path that is tracked, such as a committed `settings.local.json`. Its ignore line does not untrack it, and the verify script then fails with "tracked file(s) now match an ignore rule". Do not untrack it on your own. Ask the user and say what untracking does: `git rm -r --cached <path>` keeps the files in this clone, but once that commit is pulled, git deletes them from every other clone, including the user's own checkouts on other machines. Untrack only after they agree. If they decline, leave the files tracked (the `export-ignore` lines still keep them out of the archive) and report that check as failing.
 
 3. **Append the `.gitignore` block** from [assets/gitignore-block.txt](assets/gitignore-block.txt) verbatim, including its three comment lines, after the editor/IDE block. If the repo has `.design-sync/`, keep its machine-state paths in their own commented block below, as automotive-api does.
 
