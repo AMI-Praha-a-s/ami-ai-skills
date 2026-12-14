@@ -2,6 +2,34 @@
 
 All notable changes to `ami-ai-skills` will be documented in this file.
 
+## v0.2.0 - 2026-12-14
+
+### Removed skills: `design-guide` and `grill-with-docs`
+
+Neither skill ships any more. Their folders are deleted and their rows are gone from the README.
+
+Boost 2.10 deletes a skill it installed earlier (listed in `boost.json`) once no package ships it, the next time `boost:update` runs. If a project still has a `design-guide` or `grill-with-docs` folder in its agent skill directories after the upgrade, delete it.
+
+### `ai-agent-git-hygiene`: `.destherai/` is shared config, `.destheraif/` is gone
+
+v0.1.0 put `.destherai/` in the personal layer. That was wrong: it holds the Desther AI app's project config (a `config.json` with worktree setup, run, checks and format commands, sometimes helper scripts, and mocks under `.destherai/mocks/`), and that config is meant for the whole team.
+
+- `.destherai/` moves to the Shared (commit) row of the layers table. It is committed, as pcr-prestavby, adpcr-web, custody-shield and fis-skladovky already do, and `export-ignore`d like the rest of the shared layer.
+- The `.destherai/` line is removed from the canonical `.gitignore` block (`assets/gitignore-block.txt` and the inline copy in `SKILL.md`). In repos that applied the v0.1.0 block, step 2 now deletes that line as an inverted rule.
+- `scripts/verify-ai-export.sh` no longer checks that `.destherai/config.json` is ignored. Its archive check still treats `.destherai` as an AI path, so a tracked copy must stay out of `git archive`.
+- `.destheraif/` is no longer mentioned anywhere: not in the `.gitignore` or `.gitattributes` blocks, the layers table, the description, the inventory and archive regexes, or the verify script.
+- The step 2 note on tracked personal-layer paths uses a committed `settings.local.json` as its example now. The rule stays: ask the user before running `git rm -r --cached`.
+
+If a repo applied the v0.1.0 blocks, delete `.destherai/` and `.destheraif/` from its AI-agents `.gitignore` section, delete the two `.destheraif` `export-ignore` lines from `.gitattributes`, and commit `.destherai/` if it holds no secrets.
+
+### Upgrade
+
+This is a minor bump, so a `^0.1` constraint does not pick it up. Require the new range instead of running `composer update`:
+
+```bash
+composer require --dev ami-praha-a-s/ami-ai-skills:^0.2
+php artisan boost:update --discover
+```
 ## v0.1.0 - 2026-11-11
 
 ### `ai-agent-git-hygiene`: `.destherai/` joins the personal layer, both desther folders are export-ignored
