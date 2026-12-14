@@ -1,6 +1,6 @@
 ---
 name: ai-agent-git-hygiene
-description: "Use this skill when a project's .gitignore or .gitattributes needs AI-coding-agent rules -- Claude Code, Codex, OpenCode, Cursor, Laravel Boost, gem-team, Superset, design-sync, Playwright MCP, destherai, destheraif. Triggers: 'ignore Claude files', 'should .mcp.json be committed', 'settings.local.json shows up in git status', 'CLAUDE.md is in our composer/GitLab tarball', 'port the AI ignore rules from <repo>', setting up a new AMI project, or auditing an existing one. Covers which AI paths are the shared (versioned) layer vs the personal (ignored) layer, the export-ignore set that keeps all AI config out of git archive, and how to verify by building a tarball. Do NOT use for general .gitignore hygiene unrelated to AI tooling, or for authoring the AI config files themselves (use create-ai-skill / create-ai-guideline)."
+description: "Use this skill when a project's .gitignore or .gitattributes needs AI-coding-agent rules -- Claude Code, Codex, OpenCode, Cursor, Laravel Boost, gem-team, Superset, design-sync, Playwright MCP, destherai. Triggers: 'ignore Claude files', 'should .mcp.json be committed', 'settings.local.json shows up in git status', 'CLAUDE.md is in our composer/GitLab tarball', 'port the AI ignore rules from <repo>', setting up a new AMI project, or auditing an existing one. Covers which AI paths are the shared (versioned) layer vs the personal (ignored) layer, the export-ignore set that keeps all AI config out of git archive, and how to verify by building a tarball. Do NOT use for general .gitignore hygiene unrelated to AI tooling, or for authoring the AI config files themselves (use create-ai-skill / create-ai-guideline)."
 compatibility: "Requires a git working tree and the git + tar CLIs for the verification script."
 ---
 
@@ -15,7 +15,7 @@ This skill applies the AMI convention established in pcr-prestavby and ported to
 | Layer | Paths | Action |
 |-------|-------|--------|
 | Shared (commit) | `.agents/`, `.ai/`, `.cursor/`, `.claude/settings.json`, `.mcp.json`, `opencode.json`, `opencode.jsonc`, `tui.json`, `tui.jsonc`, `.codex/config.toml`, `AGENTS.md`, `CLAUDE.md`, `boost.json`, `.gem-team.yaml`, `.superset/`, `.design-sync/` (except its machine state) | Tracked, and `export-ignore`d |
-| Personal (ignore) | `**/.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md`, `AGENTS.override.md`, `**/.codex/auth.json`, `**/.codex/history.jsonl`, `**/.codex/sessions/`, `**/.codex/logs/`, `.playwright-mcp/`, `.destherai/`, `.destheraif/` | `.gitignore`, and `export-ignore`d |
+| Personal (ignore) | `**/.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md`, `AGENTS.override.md`, `**/.codex/auth.json`, `**/.codex/history.jsonl`, `**/.codex/sessions/`, `**/.codex/logs/`, `.playwright-mcp/`, `.destherai/` | `.gitignore`, and `export-ignore`d |
 | Personal, design-sync only | `/.ds-sync`, `/ds-bundle`, `/.design-sync/.cache`, `/.design-sync/learnings`, `/.design-sync/node_modules` | `.gitignore` in a separate block, only when `.design-sync/` exists |
 
 The shared/personal split follows the tools' own docs, not taste:
@@ -24,14 +24,14 @@ The shared/personal split follows the tools' own docs, not taste:
 - OpenCode: `opencode.json` "is also safe to be checked into Git." There is no `opencode.local.json`; that is an open upstream feature request.
 - The `.agents` protocol defines the project directory as "plain, version-controllable files" with `agents.md` marked "Commit to git for team config". The personal layer is the global `~/.agents/`, not the project one.
 - Codex: `AGENTS.override.md` is its documented local-override mechanism; `auth.json`, `history.jsonl`, `sessions/`, `logs/` are per-user state.
-- destherai / destheraif: `.destherai/` and `.destheraif/` hold one developer's agent-runner config (a `config.json` with worktree setup, run, checks and format commands, sometimes helper scripts). It is not team config. Some repos committed `.destherai/` before this convention (pcr-prestavby, adpcr-web, custody-shield, fis-skladovky), so both folders are also `export-ignore`d: copies that are still tracked stay out of the archive until they are untracked.
+- destherai: `.destherai/` holds one developer's agent-runner config (a `config.json` with worktree setup, run, checks and format commands, sometimes helper scripts). It is not team config. Some repos committed `.destherai/` before this convention (pcr-prestavby, adpcr-web, custody-shield, fis-skladovky), so it is also `export-ignore`d: copies that are still tracked stay out of the archive until they are untracked.
 
 ## Step-by-Step
 
 1. **Inventory what the repo does today.** Run from the repo root:
 
    ```bash
-   git ls-files | grep -E '(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destheraif?)/|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|CLAUDE\.md|boost\.json|\.gem-team\.yaml)$'
+   git ls-files | grep -E '(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destherai)/|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|CLAUDE\.md|boost\.json|\.gem-team\.yaml)$'
    git status --porcelain --ignored | grep -E '\.(claude|codex|agents|ai|cursor|opencode)|CLAUDE|AGENTS|mcp|opencode|boost|destherai'
    grep -nE 'agents|claude|codex|cursor|opencode|mcp|AGENTS|CLAUDE|boost|destherai' .gitignore .gitattributes
    ```
@@ -80,7 +80,6 @@ AGENTS.override.md
 **/.codex/sessions/
 **/.codex/logs/
 .playwright-mcp/
-.destheraif/
 ```
 
 `.gitattributes`:
@@ -104,8 +103,6 @@ AGENTS.override.md
 .superset/** export-ignore
 .destherai export-ignore
 .destherai/** export-ignore
-.destheraif export-ignore
-.destheraif/** export-ignore
 .mcp.json export-ignore
 opencode.json export-ignore
 opencode.jsonc export-ignore
@@ -136,7 +133,7 @@ boost.json export-ignore
 
 After staging both files, run `scripts/verify-ai-export.sh` (see step 6). Its manual equivalents, if the script is unavailable:
 
-1. `git archive $(git write-tree) | tar -t | grep -E '(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destheraif?)(/|$)|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md|CLAUDE\.local\.md|\.gem-team\.yaml|boost\.json)$'` prints nothing.
+1. `git archive $(git write-tree) | tar -t | grep -E '(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destherai)(/|$)|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md|CLAUDE\.local\.md|\.gem-team\.yaml|boost\.json)$'` prints nothing.
 2. `git archive HEAD | tar -t | grep -c '^app/'` equals the same count on `$(git write-tree)`; total entry counts before and after are reported in the commit message.
 3. `git check-ignore -v --no-index .claude/settings.local.json CLAUDE.local.md AGENTS.override.md .codex/auth.json` reports `.gitignore:<line>` for each, not a `$HOME` path.
 4. `git ls-files -ci --exclude-standard` prints nothing.

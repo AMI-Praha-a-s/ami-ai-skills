@@ -53,7 +53,7 @@ warn() { printf '[verify-ai-export] %s\n' "$*" >&2; }
 
 # Single source of truth for what counts as an AI-agent path. Mirrors
 # ../assets/gitattributes-block.txt. Directories at any depth, files at any depth.
-ai_regex='(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destheraif?)(/|$)|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md|CLAUDE\.local\.md|\.gem-team\.yaml|boost\.json)$'
+ai_regex='(^|/)(\.agents|\.ai|\.claude|\.codex|\.cursor|\.opencode|\.design-sync|\.superset|\.destherai)(/|$)|(^|/)(\.mcp\.json|opencode\.jsonc?|tui\.jsonc?|AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md|CLAUDE\.local\.md|\.gem-team\.yaml|boost\.json)$'
 
 # Canonical personal-layer paths. Mirrors ../assets/gitignore-block.txt.
 # Directory rules are probed with a file inside them, at root and nested.
@@ -69,7 +69,6 @@ personal_paths=(
   .codex/sessions/2026/session.jsonl
   .codex/logs/codex.log
   .playwright-mcp/trace.zip
-  .destheraif/config.json
 )
 
 failures=0
