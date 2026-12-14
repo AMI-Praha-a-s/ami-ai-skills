@@ -20,7 +20,7 @@ yarn-error.log
 /.vscode
 
 # AI agents (personal layer)
-.destheraif/
+.destherai/
 
 # Code sniffer
 .php_cs
