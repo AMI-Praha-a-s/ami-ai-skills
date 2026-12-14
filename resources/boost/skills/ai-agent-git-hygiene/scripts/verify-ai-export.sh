@@ -69,7 +69,6 @@ personal_paths=(
   .codex/sessions/2026/session.jsonl
   .codex/logs/codex.log
   .playwright-mcp/trace.zip
-  .destherai/config.json
   .destheraif/config.json
 )
 
